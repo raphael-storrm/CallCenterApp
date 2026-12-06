@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f5">
+    <link rel="icon" href="data:,">
+    <title>Overview · Relay</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172620;
+        --muted: #78827d;
+        --line: #e7ebe7;
+        --surface: #fff;
+        --canvas: #f6f7f5;
+        --green: #238267;
+        --green-soft: #eaf5f0;
+        --amber: #a76b16;
+        --amber-soft: #fbf3e5;
+        --red: #bd554d;
+        --red-soft: #faecea;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--canvas); color: var(--ink); }
+      button, input, select { font: inherit; }
+      button, select { cursor: pointer; }
+      .app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+      aside { display: flex; flex-direction: column; padding: 27px 17px 20px; background: #fff; border-right: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 10px; padding: 0 11px 36px; font-size: 19px; font-weight: 720; letter-spacing: -.7px; }
+      .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: #fff; background: var(--green); font-size: 17px; }
+      .workspace { margin: 0 10px 28px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; }
+      .workspace small, .section-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+      .workspace div { display: flex; align-items: center; justify-content: space-between; margin-top: 5px; font-size: 13px; font-weight: 650; }
+      nav { display: grid; gap: 5px; }
+      nav a { display: flex; align-items: center; gap: 12px; padding: 10px 11px; border-radius: 8px; color: #69756e; font-size: 13px; text-decoration: none; }
+      nav a.active { color: #1d644f; background: var(--green-soft); font-weight: 650; }
+      .nav-icon { width: 17px; text-align: center; font-size: 15px; }
+      .section-label { margin: 28px 11px 10px; }
+      .queue-link { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; color: #657069; font-size: 12px; }
+      .queue-link span:last-child { color: var(--ink); font-weight: 650; }
+      .sidebar-bottom { margin-top: auto; }
+      .user { display: flex; align-items: center; gap: 10px; padding: 18px 9px 0; border-top: 1px solid var(--line); }
+      .avatar { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; color: #54705f; background: #e7eee8; font-size: 11px; font-weight: 700; }
+      .user strong { display: block; font-size: 12px; }
+      .user small { color: var(--muted); font-size: 11px; }
+      main { min-width: 0; padding: 31px clamp(20px, 4vw, 56px) 48px; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 30px; }
+      .breadcrumbs { color: var(--muted); font-size: 12px; }
+      .breadcrumbs b { color: #3e4b44; font-weight: 550; }
+      .top-actions { display: flex; align-items: center; gap: 11px; }
+      .icon-button, .outline-button { height: 36px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #48554e; }
+      .icon-button { width: 37px; font-size: 16px; }
+      .outline-button { padding: 0 12px; font-size: 12px; }
+      .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 23px; }
+      h1 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 30px); letter-spacing: -1.1px; }
+      .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+      .live-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #dcebe3; border-radius: 20px; background: #f5faf7; color: #38745d; font-size: 11px; font-weight: 650; white-space: nowrap; }
+      .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #38a178; box-shadow: 0 0 0 3px #dff1e8; }
+      .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 18px; }
+      .card { border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+      .metric { padding: 17px 18px 16px; }
+      .metric-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; }
+      .metric-symbol { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; background: #f2f5f2; color: #547162; font-size: 14px; }
+      .metric-value { margin: 13px 0 7px; font-size: 27px; font-weight: 680; letter-spacing: -1px; }
+      .metric-foot { color: var(--muted); font-size: 11px; }
+      .trend { color: var(--green); font-weight: 650; }
+      .content-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, .85fr); gap: 16px; margin-bottom: 17px; }
+      .panel { padding: 18px 19px; }
+      .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      h2 { margin: 0; font-size: 14px; letter-spacing: -.2px; }
+      .panel-caption { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+      .select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: #536057; font-size: 11px; }
+      .chart { width: 100%; height: 190px; margin-top: 15px; overflow: visible; }
+      .chart text { fill: #929b95; font: 10px system-ui, sans-serif; }
+      .chart .grid-line { stroke: #edf0ed; stroke-width: 1; }
+      .chart .area { fill: url(#fill); }
+      .chart .line { fill: none; stroke: #328d70; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+      .chart .line-secondary { fill: none; stroke: #c6d6cb; stroke-width: 2; stroke-dasharray: 4 5; }
+      .chart .point { fill: #fff; stroke: #328d70; stroke-width: 2; }
+      .chart-legend { display: flex; gap: 16px; color: var(--muted); font-size: 10px; }
+      .legend-mark { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #328d70; }
+      .legend-mark.secondary { background: #c6d6cb; }
+      .service-score { display: flex; align-items: center; gap: 16px; margin: 24px 0 20px; }
+      .score-ring { display: grid; width: 91px; height: 91px; flex: 0 0 91px; place-items: center; border-radius: 50%; background: conic-gradient(#328d70 0 92%, #edf1ed 92%); position: relative; }
+      .score-ring::before { position: absolute; width: 72px; height: 72px; border-radius: 50%; background: #fff; content: ""; }
+      .score-ring strong { z-index: 1; font-size: 21px; letter-spacing: -1px; }
+      .score-info strong { display: block; margin-bottom: 5px; font-size: 12px; }
+      .score-info span { color: var(--muted); font-size: 11px; line-height: 1.5; }
+      .goal-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: #68746d; font-size: 10px; }
+      .progress { height: 6px; overflow: hidden; border-radius: 5px; background: #edf1ed; }
+      .progress span { display: block; width: 92%; height: 100%; border-radius: 5px; background: #328d70; }
+      .alert { display: flex; gap: 10px; margin-top: 18px; padding: 11px; border-radius: 8px; background: var(--amber-soft); color: #8c631f; font-size: 10px; line-height: 1.5; }
+      .alert b { display: block; margin-bottom: 2px; font-size: 11px; }
+      .roster-panel { padding: 0; overflow: hidden; }
+      .roster-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 18px 20px; }
+      .roster-controls { display: flex; gap: 8px; }
+      .search { width: 190px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; outline: none; background: #fff; color: var(--ink); font-size: 11px; }
+      .search:focus, .select:focus { border-color: #86b8a4; box-shadow: 0 0 0 3px #eaf5f0; outline: none; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th { padding: 10px 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fbfcfb; color: #89938d; font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; white-space: nowrap; }
+      td { padding: 12px 20px; border-bottom: 1px solid #eff1ef; color: #536057; font-size: 11px; white-space: nowrap; }
+      tbody tr:last-child td { border-bottom: 0; }
+      .agent-cell { display: flex; align-items: center; gap: 9px; color: #26342c; font-weight: 620; }
+      .agent-cell .avatar { width: 29px; height: 29px; flex-basis: 29px; font-size: 9px; }
+      .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 14px; font-size: 10px; }
+      .status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+      .status-Available { background: var(--green-soft); color: #28775d; }
+      .status-On-call { background: #edf1fb; color: #586eb1; }
+      .status-Break { background: var(--amber-soft); color: var(--amber); }
+      .status-Offline { background: #f0f1f0; color: #77817b; }
+      .status-control { padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: white; color: #57635b; font-size: 10px; }
+      .positive { color: var(--green); font-weight: 650; }
+      .empty-state { padding: 30px; color: var(--muted); text-align: center; }
+      .footer-note { padding: 12px 20px; border-top: 1px solid var(--line); color: #909992; font-size: 10px; }
+      @media (max-width: 1000px) {
+        .app { grid-template-columns: 190px minmax(0, 1fr); }
+        aside { padding-right: 12px; padding-left: 12px; }
+        .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .content-grid { grid-template-columns: minmax(0, 1.3fr) minmax(230px, .9fr); }
+      }
+      @media (max-width: 740px) {
+        .app { display: block; }
+        aside { display: none; }
+        main { padding: 22px 16px 36px; }
+        .topbar { margin-bottom: 25px; }
+        .content-grid { grid-template-columns: 1fr; }
+        .roster-heading { align-items: flex-start; flex-direction: column; }
+        .roster-controls { width: 100%; }
+        .search { flex: 1; width: 0; }
+      }
+      @media (max-width: 430px) {
+        .metrics { gap: 9px; }
+        .metric { padding: 13px; }
+        .metric-value { font-size: 23px; }
+        .page-heading { align-items: flex-start; flex-direction: column; }
+        .outline-button { display: none; }
+        th, td { padding-right: 13px; padding-left: 13px; }
+        .roster-heading { padding-right: 14px; padding-left: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside aria-label="Main navigation">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span> relay</div>
+        <div class="workspace"><small>Workspace</small><div>Northstar Support <span aria-hidden="true">⌄</span></div></div>
+        <nav>
+          <a class="active" href="#overview" aria-current="page"><span class="nav-icon">◫</span> Overview</a>
+          <a href="#agents"><span class="nav-icon">♙</span> Agents</a>
+          <a href="#calls"><span class="nav-icon">◷</span> Call history</a>
+          <a href="#performance"><span class="nav-icon">▥</span> Reports</a>
+        </nav>
+        <div class="section-label">Your queues</div>
+        <div class="queue-link"><span>Customer Support</span><span>08</span></div>
+        <div class="queue-link"><span>Billing</span><span>03</span></div>
+        <div class="queue-link"><span>Technical</span><span>05</span></div>
+        <div class="sidebar-bottom">
+          <div class="section-label">Workspace</div>
+          <nav><a href="#settings"><span class="nav-icon">⚙</span> Settings</a></nav>
+          <div class="user"><span class="avatar">JM</span><div><strong>Jordan Miller</strong><small>Call center manager</small></div></div>
+        </div>
+      </aside>
+
+      <main id="overview">
+        <div class="topbar">
+          <div class="breadcrumbs">Northstar Support <span aria-hidden="true">/</span> <b>Overview</b></div>
+          <div class="top-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">♧</button>
+            <button class="outline-button" type="button" id="export-button">↓ &nbsp; Export report</button>
+            <span class="avatar" aria-label="Jordan Miller">JM</span>
+          </div>
+        </div>
+
+        <section class="page-heading">
+          <div><h1>Good morning, Jordan</h1><p class="subtitle" id="today-label">Here’s what’s happening with your team today.</p></div>
+          <span class="live-pill"><span class="live-dot"></span> Live overview</span>
+        </section>
+
+        <section class="metrics" aria-label="Today's performance">
+          <article class="card metric"><div class="metric-top">Calls today <span class="metric-symbol">↗</span></div><div class="metric-value">1,284</div><div class="metric-foot"><span class="trend">↑ 12.8%</span> vs. yesterday</div></article>
+          <article class="card metric"><div class="metric-top">Avg. wait time <span class="metric-symbol">◷</span></div><div class="metric-value">1m 42s</div><div class="metric-foot"><span class="trend">↓ 18s</span> vs. yesterday</div></article>
+          <article class="card metric"><div class="metric-top">Service level <span class="metric-symbol">◎</span></div><div class="metric-value">92.4%</div><div class="metric-foot"><span class="trend">↑ 2.4%</span> above 90% target</div></article>
+          <article class="card metric"><div class="metric-top">Active agents <span class="metric-symbol">♙</span></div><div class="metric-value" id="active-agent-count">18 <span style="font-size:13px;color:#8b958f;font-weight:500">/ 24</span></div><div class="metric-foot"><span class="trend">15 available</span> across 3 queues</div></article>
+        </section>
+
+        <section class="content-grid" id="performance" aria-label="Performance details">
+          <article class="card panel">
+            <div class="panel-heading">
+              <div><h2>Call volume</h2><p class="panel-caption">Calls handled throughout the day</p></div>
+              <select class="select" aria-label="Chart time period"><option>Today</option><option>This week</option><option>This month</option></select>
+            </div>
+            <svg class="chart" viewBox="0 0 620 190" role="img" aria-label="Line chart showing call volume rising from morning to a midday peak">
+              <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#328d70" stop-opacity=".16"/><stop offset="1" stop-color="#328d70" stop-opacity="0"/></linearGradient></defs>
+              <line class="grid-line" x1="42" y1="25" x2="610" y2="25"/><line class="grid-line" x1="42" y1="66" x2="610" y2="66"/><line class="grid-line" x1="42" y1="107" x2="610" y2="107"/><line class="grid-line" x1="42" y1="148" x2="610" y2="148"/>
+              <text x="4" y="29">120</text><text x="10" y="70">80</text><text x="10" y="111">40</text><text x="17" y="152">0</text>
+              <path class="area" d="M42 126 C75 118 92 110 123 113 S169 94 204 101 S251 81 285 87 S334 49 366 60 S416 38 448 48 S495 29 528 39 S580 18 610 28 L610 148 L42 148Z"/>
+              <path class="line-secondary" d="M42 129 C80 122 95 120 123 116 S171 107 204 110 S250 96 285 101 S333 79 366 84 S416 68 448 76 S495 58 528 65 S578 51 610 57"/>
+              <path class="line" d="M42 126 C75 118 92 110 123 113 S169 94 204 101 S251 81 285 87 S334 49 366 60 S416 38 448 48 S495 29 528 39 S580 18 610 28"/>
+              <circle class="point" cx="366" cy="60" r="4"/><text x="357" y="48">92 calls</text>
+              <text x="39" y="174">8 AM</text><text x="150" y="174">10 AM</text><text x="266" y="174">12 PM</text><text x="379" y="174">2 PM</text><text x="492" y="174">4 PM</text><text x="577" y="174">6 PM</text>
+            </svg>
+            <div class="chart-legend"><span><i class="legend-mark"></i>Today</span><span><i class="legend-mark secondary"></i>Yesterday</span></div>
+          </article>
+          <article class="card panel">
+            <div class="panel-heading"><div><h2>Service level</h2><p class="panel-caption">Calls answered within 30 seconds</p></div><span class="metric-symbol">◎</span></div>
+            <div class="service-score"><div class="score-ring"><strong>92%</strong></div><div class="score-info"><strong>On target</strong><span>Your team is performing<br>above the 90% goal.</span></div></div>
+            <div class="goal-row"><span>Daily target</span><span>92.4% / 90%</span></div><div class="progress" aria-label="Service level progress: 92 percent"><span></span></div>
+            <div class="alert"><span aria-hidden="true">◉</span><div><b>Queue needs attention</b>Technical support has 5 callers waiting.</div></div>
+          </article>
+        </section>
+
+        <section class="card roster-panel" id="agents" aria-labelledby="agents-title">
+          <div class="roster-heading">
+            <div><h2 id="agents-title">Team overview</h2><p class="panel-caption">Monitor agent availability and today’s performance</p></div>
+            <div class="roster-controls">
+              <input class="search" id="agent-search" type="search" placeholder="Search agents…" aria-label="Search agents">
+              <select class="select" id="status-filter" aria-label="Filter agents by status"><option value="All">All statuses</option><option>Available</option><option>On call</option><option>Break</option><option>Offline</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Agent</th><th>Status</th><th>Queue</th><th>Calls</th><th>Avg. handle</th><th>CSAT</th><th>Manage status</th></tr></thead>
+              <tbody id="agent-rows"></tbody>
+            </table>
+            <div class="empty-state" id="empty-state" hidden>No agents match your search.</div>
+          </div>
+          <div class="footer-note">Showing <span id="visible-count">0</span> of 6 agents · Status changes are reflected in this dashboard only</div>
+        </section>
+      </main>
+    </div>
+    <script>
+      const agents = [
+        { name: "Olivia Chen", initials: "OC", color: "#e5f1ec", queue: "Customer Support", calls: 42, handle: "4m 12s", csat: "98%", status: "Available" },
+        { name: "Marcus Johnson", initials: "MJ", color: "#f5eadf", queue: "Technical", calls: 38, handle: "6m 08s", csat: "96%", status: "On call" },
+        { name: "Ava Patel", initials: "AP", color: "#e9e9f5", queue: "Billing", calls: 35, handle: "3m 54s", csat: "99%", status: "Available" },
+        { name: "Noah Williams", initials: "NW", color: "#f4e8eb", queue: "Customer Support", calls: 31, handle: "4m 36s", csat: "94%", status: "Break" },
+        { name: "Sophia Garcia", initials: "SG", color: "#eaf0e2", queue: "Technical", calls: 29, handle: "5m 21s", csat: "97%", status: "Available" },
+        { name: "Ethan Brooks", initials: "EB", color: "#e3eef1", queue: "Billing", calls: 27, handle: "3m 48s", csat: "95%", status: "Offline" }
+      ];
+      const rows = document.getElementById("agent-rows");
+      const search = document.getElementById("agent-search");
+      const filter = document.getElementById("status-filter");
+      const statuses = ["Available", "On call", "Break", "Offline"];
+
+      function renderAgents() {
+        const query = search.value.trim().toLowerCase();
+        const selectedStatus = filter.value;
+        const visibleAgents = agents.filter((agent) => {
+          const matchesQuery = `${agent.name} ${agent.queue}`.toLowerCase().includes(query);
+          return matchesQuery && (selectedStatus === "All" || agent.status === selectedStatus);
+        });
+        rows.innerHTML = visibleAgents.map((agent) => {
+          const statusClass = `status-${agent.status.replace(" ", "-")}`;
+          return `<tr>
+            <td><div class="agent-cell"><span class="avatar" style="background:${agent.color}">${agent.initials}</span>${agent.name}</div></td>
+            <td><span class="status ${statusClass}">${agent.status}</span></td>
+            <td>${agent.queue}</td><td>${agent.calls}</td><td>${agent.handle}</td><td class="positive">${agent.csat}</td>
+            <td><select class="status-control" aria-label="Set ${agent.name} status" data-agent="${agent.name}">${statuses.map((status) => `<option${agent.status === status ? " selected" : ""}>${status}</option>`).join("")}</select></td>
+          </tr>`;
+        }).join("");
+        document.getElementById("visible-count").textContent = visibleAgents.length;
+        document.getElementById("empty-state").hidden = visibleAgents.length > 0;
+      }
+
+      rows.addEventListener("change", (event) => {
+        if (event.target.matches(".status-control")) {
+          const agent = agents.find((item) => item.name === event.target.dataset.agent);
+          if (agent) {
+            agent.status = event.target.value;
+            renderAgents();
+          }
+        }
+      });
+      search.addEventListener("input", renderAgents);
+      filter.addEventListener("change", renderAgents);
+      document.getElementById("today-label").textContent = new Intl.DateTimeFormat("en", {
+        weekday: "long", month: "long", day: "numeric"
+      }).format(new Date()) + " · Here’s what’s happening with your team today.";
+      document.getElementById("export-button").addEventListener("click", () => {
+        const csv = ["Agent,Status,Queue,Calls,Average handle time,CSAT", ...agents.map((agent) =>
+          [agent.name, agent.status, agent.queue, agent.calls, agent.handle, agent.csat].map((value) => `"${value}"`).join(",")
+        )].join("\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        link.download = "relay-team-report.csv";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+      renderAgents();
+    </script>
+  </body>
+</html>
